@@ -1,0 +1,25 @@
+vault.hashicorp.com/tls-skip-verify: "true"
+traffic.sidecar.istio.io/excludeOutboundPorts: "8200"
+vault.hashicorp.com/agent-inject: 'true'
+vault.hashicorp.com/role: 'r-c0-40-roi7efax6v'
+vault.hashicorp.com/auth-path: 'auth/kubernetes-tanzu-dev'
+vault.hashicorp.com/agent-pre-populate-only: 'true'
+vault.hashicorp.com/agent-requests-cpu: '50m'
+vault.hashicorp.com/agent-limits-cpu: '100m'
+vault-hashicorp-com-agent-requests-mem: '50Mi'
+vault.hashicorp.com/agent-limits-mem: '100Mi'
+vault.hashicorp.com/agent-cache-enable: 'true'
+vault.hashicorp.com/agent-revoke-on-shutdown: 'true'
+vault.hashicorp.com/secret-volume-path: /deployment/sc
+vault.hashicorp.com/agent-inject-secret-application-sc.properties: 'kv/c0/dev-l01/i-02-01/dev-pams/RoI7EfAX6VODaqXQXH7BPnLEy0n1-EgMqp0lUk9_kKXCNb0ZI-DbQ91lxLF18c5FWlK-XiDeptuRPPLj28O_NvInWRGSJqudcbIzpo_tf7eAVZHvtRHr5WpspZrjQAx5tAbmGT4_xUdSgo6BKpvOv-DEYJt1O2D-tRHFxcsAQZc='
+vault.hashicorp.com/agent-inject-template-application-sc.properties: |
+  {{ with secret "kv/c0/dev-l01/i-02-01/dev-pams/RoI7EfAX6VODaqXQXH7BPnLEy0n1-EgMqp0lUk9_kKXCNb0ZI-DbQ91lxLF18c5FWlK-XiDeptuRPPLj28O_NvInWRGSJqudcbIzpo_tf7eAVZHvtRHr5WpspZrjQAx5tAbmGT4_xUdSgo6BKpvOv-DEYJt1O2D-tRHFxcsAQZc=" -}}
+  spring.datasource.username={{ .Data.data.spring_datasource_username }}
+  spring.datasource.password={{ .Data.data.spring_datasource_password }}
+  {{- end }}
+vault.hashicorp.com/agent-inject-secret-application-sc-common.properties: 'kv/c0/dev-l01/i-02-01/common/YWhkSa2QoWRMsnd0Az9cGUZnhfN2BWRZQQCTOymdHV9Gi4DM84j4HWGkhiuIKS3OI2Zm6CW8hbr0BYHaP56BPjiz-OEtFkOj60ZrIr_pm8EsEcxIdCLyLaPQvkpxGYkF8w-vWRm9D8FOILBfDfHNzu4ix1czjMYdwZkXTpiDjAI=/config-sc-common-40'
+vault.hashicorp.com/agent-inject-template-application-sc-common.properties: |
+  {{ with secret "kv/c0/dev-l01/i-02-01/common/YWhkSa2QoWRMsnd0Az9cGUZnhfN2BWRZQQCTOymdHV9Gi4DM84j4HWGkhiuIKS3OI2Zm6CW8hbr0BYHaP56BPjiz-OEtFkOj60ZrIr_pm8EsEcxIdCLyLaPQvkpxGYkF8w-vWRm9D8FOILBfDfHNzu4ix1czjMYdwZkXTpiDjAI=/config-sc-common-40" -}}
+  keycloak.resource={{ .Data.data.keycloak_resource }}
+  keycloak.credentials.secret={{ .Data.data.keycloak_client_secret }}
+  {{- end }}

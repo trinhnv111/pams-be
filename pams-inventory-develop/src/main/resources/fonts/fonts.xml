@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+    <fontFamily name="custom">
+        <normal><![CDATA[fonts/times.ttf]]></normal>
+        <bold><![CDATA[fonts/timesbd.ttf]]></bold>
+<!--        <pdfEmbedded><![CDATA[true]]></pdfEmbedded>-->
+        <pdfEncoding>Identity-H</pdfEncoding>
+        <pdfEmbedded><![CDATA[false]]></pdfEmbedded>
+    </fontFamily>
+</fontFamilies>

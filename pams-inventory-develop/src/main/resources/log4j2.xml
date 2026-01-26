@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN" monitorInterval="30">
+  <Properties>
+    <Property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight{%5p}--[%T-%-15.15t] [%-20X{clientMessageId}]%-40.40c{1.} :%m%n%ex"/>
+  </Properties>
+  <Appenders>
+    <Console name="ConsoleAppender" target="SYSTEM_OUT" follow="true">
+      <PatternLayout pattern="${LOG_PATTERN}"/>
+    </Console>
+    <Rewrite name="obfuscateSensitiveData">
+      <AppenderRef ref="ConsoleAppender"/>
+      <AppenderRef ref="KafkaAppender"/>
+    </Rewrite>
+    <Kafka name="KafkaAppender" topic="log-pams" syncSend="false">
+      <Property name="bootstrap.servers" value="10.1.16.247:9092,10.1.16.248:9092,10.1.16.249:9092"/>
+      <JsonLayout compact="true" properties="true" stacktraceAsString="true">
+        <KeyValuePair key="CustomTimestamp" value="$${date:yyyy-MM-dd HH:mm:ss.SSS}"/>
+        <KeyValuePair key="application" value="pams-inventory"/>
+        <KeyValuePair key="log-slc" value="i-01-012_uat-pams_pams-contract" />
+      </JsonLayout>
+    </Kafka>
+  </Appenders>
+  <Loggers>
+    <Logger name="org.apache.kafka" level="INFO"/>
+    <AsyncLogger name="com.netflix.discovery.shared.resolver.aws.ConfigClusterResolver" level="error" additivity="false">
+      <AppenderRef ref="obfuscateSensitiveData"/>
+    </AsyncLogger>
+
+    <AsyncRoot level="info" includeLocation="false">
+      <AppenderRef ref="obfuscateSensitiveData"/>
+    </AsyncRoot>
+  </Loggers>
+</Configuration>
+

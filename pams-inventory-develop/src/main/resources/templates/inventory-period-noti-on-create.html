@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>QR Code Email</title>
+</head>
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <meta name="viewport" content="width=device-width, initial-scale=1.0">-->
+<!--    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha384-ukorfPAALf8HzJ3eUYjsj0pXs7pJKcP5pX4U+0kORmoa9WVv+3t2kfa0bmaDflz3" crossorigin="anonymous">-->
+<!--</head>-->
+<body>
+
+<p><strong th:text="'Kính gửi Anh/Chị,'"></strong></p>
+<p  th:text="'Khối CNTT sẽ triển khai kiểm kê tài sản ' + ${inventoryPeriodName} + ' từ ngày '
+ + ${startDate} + ' đến ngày '  + ${endDate}"></p>
+
+<p>Anh/chị vui lòng đăng nhập App Mber – Module Kiểm kê tài sản để hoàn thiện kiểm kê tài sản cá nhân đúng thời hạn. </p>
+
+<p>Để tải app MBer, anh chị quét mã QR bên dưới </p>
+<img src="cid:qrcode.jpeg" alt="QR Code">
+
+<p>Đầu mối hỗ trợ giải đáp: </p>
+<p>a, Giải đáp thắc mắc về danh mục tài sản kiểm kê </p>
+<p style="padding-left: 20px;"><img style="padding-right: 4px;" src="cid:tick.png">Nguyễn Thị Hồng Hạnh – CV Phòng Quản trị và CNTT tập đoàn - Email: hanhnth6@mbbank.com.vn</p>
+<p style="padding-left: 20px;"><img style="padding-right: 4px;" src="cid:tick.png">Nguyễn Thị Kim Oanh – CV Phòng Quản trị và CNTT tập đoàn – Email: oanhntk1@mbbank.com.vn </p>
+<p>b, Giải đáp thắc mắc về danh mục tài sản kiểm kê </p>
+<p style="padding-left: 20px;"><img style="padding-right: 4px;" src="cid:tick.png">Vũ Quang Dũng – CV Phòng BA nguồn vốn và kinh doanh tiền tệ - Email: dungvq@mbbank.com.vn </p>
+
+<p><strong th:text="'Trân trọng!'"></strong></p>
+
+
+</body>
+</html>

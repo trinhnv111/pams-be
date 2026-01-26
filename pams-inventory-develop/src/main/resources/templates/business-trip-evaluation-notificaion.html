@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<p  th:text="'Kính gửi: Anh/Chị, ' + ${staffName}"></p>
+
+<p  th:text="'Chuyến công tác: ' + ${title} + ' bắt đầu từ ngày ' + ${startDate} + ' đến ngày ' + ${endDate} +
+' đã được đánh giá bởi ' + ${evaluatedUser}"></p>
+<a th:href="${evaluationUrl}">Đánh giá ngay</a>
+<br />
+<p>Trân trọng!</p>
+
+</body>
+</html>

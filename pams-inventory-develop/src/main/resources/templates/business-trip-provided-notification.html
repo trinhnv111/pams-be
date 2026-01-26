@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<p  th:text="'Kính gửi: Anh/Chị, ' + ${staffName}"></p>
+
+<p  th:text="'Chuyến công tác: ' + ${title} + ' bắt đầu từ ngày ' + ${startDate} + ' đến ngày ' + ${endDate} + ' đã được cung cấp dịch vụ'"></p>
+<a th:href="${detailUrl}">Xem chi tiết</a>
+<br />
+<p>Trân trọng!</p>
+
+</body>
+</html>

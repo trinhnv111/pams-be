@@ -1,0 +1,157 @@
+#Chi sua gia tri, khong thay doi key
+# So luong pod duoc tao
+replicaCount: 1
+
+# Khai bao service
+# Type = NodePort cap nhat cac truong (nodePort,port,targetPort)
+# Type = LoadBalancer cap nhat cac truong (port,targetPort,loadBalancerIP)
+# Type = ClusterIP cap nhat cac truong (port,targetPort)
+service:
+  type: ClusterIP
+  port: 8081
+  targetPort: 8081
+
+# Khai bao gRPC service
+gRPCEnable: false
+gRPCService:
+  nodePortgrpc: 2222
+  portgrpc: 2222
+
+# Khai bao hostnames
+hostAliases:
+  10.1.18.193: esbinternal.mbbank.com.vn
+  10.1.12.164: esbinternet.mbbank.com.vn
+  10.1.18.195: esbinternal.mbbank.com.vn
+  10.1.27.43: vault-dev.mbbank.com.vn
+   
+# Khai bao su dung configmap
+configMaps: 
+  - application.properties
+
+# Khai bao su dung PVC
+pvc: false
+namePVC: 
+  - pvc-cmv
+  - pvc-crm-next-gen
+   
+# Khai bao volumeMount
+volumeMountsMap:
+  mountPathconfig: /deployment/config
+  mountPathpodinfo: /deployment/podinfo
+  mountPathcommon: /deployment/common/config
+  mountPathPVC:
+    pvc-cmv: /data
+    pvc-crm-next-gen: /crmdata
+
+  
+#Khai bao tai nguyen su dung cho pod
+resources:
+  requests:
+    memory: 512Mi
+
+# Khai bao promethus
+promethus: true
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/path: /actuator/prometheus
+  prometheus.io/port: "8081"
+
+
+# Khai bao label cho istio
+labels: false
+templateLabels:
+  version: old
+  sidecar.istio.io/inject: "true"
+
+
+# Khai bao HealthCheck
+healthCheck: true
+startupProbe:
+  initialDelaySeconds: 30
+  failureThreshold: 10
+  httpGet:
+    path: /pams-inventory/actuator/health
+    port: 8081
+    scheme: HTTP
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+livenessProbe:
+  failureThreshold: 3
+  httpGet:
+    path: /pams-inventory/actuator/health
+    port: 8081
+    scheme: HTTP
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+readinessProbe:
+  failureThreshold: 3
+  httpGet:
+    path: /pams-inventory/actuator/health
+    port: 8081
+    scheme: HTTP
+  periodSeconds: 10
+  successThreshold: 1
+  timeoutSeconds: 1
+
+Command:
+  option: java
+  binaryfile: app.jar
+
+# Khai bao bien moi truong 
+ENV_PROFILE: tanzu-uat
+JVM_OPTS: -Xms2048m -Xmx4096m -Dspring.config.location=file:/deployment/common/config/application-common.properties,file:/deployment/config/application.properties,file:/deployment/sc/application-sc-common.properties,file:/deployment/sc/application-sc.properties -Dsun.net.http.retryPost=false -Dhttp.retryPost=false
+
+  
+# Chi dinh pod chay tren node co dinh(chi dung tren live: default hoac ecm)
+NodeSelectorEnable: false
+nodeName: default
+
+# Khai bao hpa thi de gia tri hpa true,,nguoc lai de false
+autoscaling:
+  enabled: false
+  minPodsHPA: 1
+  maxPodsHPA: 4
+  #cpuHPA: 80
+  memoryHPA: 80
+
+# So lan deploy Helm
+numberHelm: H1
+
+# Thong tin image
+image:
+  repository: image_version
+  pullPolicy: Always
+  tag: "image_tag"
+
+# Khai bao secret-registry harbor
+imagePullSecrets:
+ - name: harbor-secret-registry
+
+## Tao ServiceAccout
+serviceAccount:
+  create: true
+  name: k8s_sa
+
+ConfigCommon: true
+ConfigMapsCommonName: uat-pams-configuration
+ConfigMapsCommonData:
+  - application-common.properties
+
+CONFIGMAP_COMMON: file:/deployment/common/config/application-common.properties
+
+### Configure Pods Security Context
+podSecurityContext:
+  enabled: true
+  fsGroup: 10000
+  
+### Configure Container Security Context
+containerSecurityContext:
+  enabled: true
+  runAsUser: 10000
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+
+# Vault
+VaultInject: true

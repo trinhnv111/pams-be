@@ -1,0 +1,68 @@
+{
+  "fileName": "report_asset.xlsx",
+  "sheet": [
+    {
+      "startDataRow": 1,
+      "data": [
+        {
+          "title": "stt"
+        },
+        {
+          "title": "code"
+        },
+        {
+          "title": "name"
+        },
+        {
+          "title": "serialNumber"
+        },
+        {
+          "title": "userName"
+        }
+      ]
+    },
+    {
+      "startDataRow": 1,
+      "data": [
+        {
+          "title": "stt"
+        },
+        {
+          "title": "code"
+        },
+        {
+          "title": "name"
+        },
+        {
+          "title": "serialNumber"
+        },
+        {
+          "title": "userName"
+        },
+        {
+          "title": "rejectComment"
+        }
+      ]
+    },
+    {
+      "startDataRow": 1,
+      "data": [
+        {
+          "title": "stt"
+        },
+        {
+          "title": "code"
+        },
+        {
+          "title": "name"
+        },
+        {
+          "title": "serialNumber"
+        },
+        {
+          "title": "userName"
+        }
+      ]
+    }
+  ]
+}
