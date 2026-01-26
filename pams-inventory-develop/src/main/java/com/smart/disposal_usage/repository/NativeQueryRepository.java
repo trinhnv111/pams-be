@@ -86,6 +86,31 @@ public interface NativeQueryRepository {
     List<InventoryReportResponse> getDataInventoryReportSLDCDDi (List<Integer> warehouseId, String startDate,
                                                                  String endDate);
 
+    // ==== Đồng bộ logic tồn đầu kỳ với báo cáo tháng (inventoryReport) ====
+    List<InventoryReportResponse> getDataInventoryReportSLDCDiChuaDongHoSo(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    List<InventoryReportResponse> getDataInventoryReportSLXDTLChuaDongHoSo(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    List<InventoryReportResponse> getDataInventoryReportAnPhamXuatDungTuDieuChuyen(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    List<InventoryReportResponse> getDataInventoryReportAnPhamXuatDungTuDieuChuyenChuaDongHoSo(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
     List<DCSupplierResponse> getListNccTheoKho(Integer warehouseId, String transferBase);
     List<DCInventoryBySupplierResponse> getListHangHoaTheoNccVaKho(Integer warehouseId, List<Integer> supplierID,
                                                                    String transferBase);
@@ -213,19 +238,19 @@ public interface NativeQueryRepository {
             String endDate
     );
 
-    List<IInventoryNhapKhoResponse> getDataInventoryInOutStockNhapKho(
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockNhapKho(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
     );
 
-    List<IPeriodReReceived> getDataInventoryInOutStockTaiNhap(
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockTaiNhap(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
     );
 
-    List<IPeriodIssued> getDataInventoryInOutStockXuatKho(
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockXuatKho(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -240,13 +265,12 @@ public interface NativeQueryRepository {
     /**
      * Dùng để tính Tồn đầu kỳ theo công thức: tồn hiện tại - phát sinh từ startDate đến now.
      */
-    List<IInventoryCurrentStock> getDataInventoryInOutStockCurrentStock(List<Integer> warehouseIds
-    );
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockCurrentStock(List<Integer> warehouseIds);
 
     /**
      * Lấy điều chuyển đến (ToWarehouseId) theo CommodityCodeL2 trong khoảng thời gian.
      */
-    List<IDcTransferAgg> getDataInventoryInOutStockDCDen(
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockDCDen(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -255,7 +279,33 @@ public interface NativeQueryRepository {
     /**
      * Lấy điều chuyển đi (FromWarehouseId) theo CommodityCodeL2 trong khoảng thời gian.
      */
-    List<IDcTransferAgg> getDataInventoryInOutStockDCDi(
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockDCDi(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    // ==== Bổ sung để tính Tồn đầu kỳ giống báo cáo tháng (bao gồm HOLD + ẤN PHẨM) ====
+
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockXuatDungThanhLyBiHold(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockDCDiBiHold(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockAnPhamXuatDungTuDC(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    );
+
+    List<InventoryQtyAmountAgg> getDataInventoryInOutStockAnPhamXuatDungTuDCBiHold(
             List<Integer> warehouseIds,
             String startDate,
             String endDate

@@ -1092,40 +1092,91 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
     public List<InventoryReportResponse> getDataInventoryReportSLDCDen(List<Integer> warehouseId, String startDate, String endDate) {
         if (CollectionUtils.isNotEmpty(warehouseId)) {
             Map<String, Object> params = new HashMap<>();
-            StringBuilder sql = new StringBuilder();
-            sql.append(" SELECT \n" +
-                    "        cat.Name  AS commodityNameL2, \n" +
-                    "        cat.Code  AS commodityCodeL2, \n" +
-                    "        wH.Name as wareHouseName, \n" +
-                    "        wH.WareHouseID as wareHouseID, \n" +
-                    "        SUM(ISNULL(wDTD.DCQuantityTransfer,0)) as soLuongDCDen \n" +
-                    "        FROM card.wh_CommodityTypeCategory cat \n");
-            if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 AND wDTO.UpdatedDTG BETWEEN :startDate AND :endDate \n");
+            // Đồng bộ theo logic báo cáo tháng: tính điều chuyển đến (bao gồm cả ấn phẩm 52*)
+            // Status = 12 (đã đóng hồ sơ), Deleted = 0
+            StringBuilder sql = new StringBuilder("""
+                    SELECT 
+                        b.CommodityNameL2 AS commodityNameL2,
+                        b.CommodityCodeL2 AS commodityCodeL2,
+                        b.ToWarehouseId AS wareHouseID,
+                        SUM(b.DCQuantityTransfer) AS soLuongDCDen
+                    FROM Card.wh_DCTransferOrders a
+                    JOIN Card.wh_DCTransferDetails b 
+                        ON a.DCTransferOrderID = b.DCTransferOrderID
+                    WHERE a.Status = 12
+                      AND a.Deleted = 0
+                      AND b.Deleted = 0
+                      AND b.ToWarehouseId IN (:warehouseIds)
+                    """);
+
+            params.put("warehouseIds", warehouseId);
+
+            boolean hasStart = Strings.isNotBlank(startDate);
+            boolean hasEnd   = Strings.isNotBlank(endDate);
+
+            if (hasStart && hasEnd) {
+                sql.append(" AND a.UpdatedDTG BETWEEN :startDate AND :endDate ");
                 params.put("startDate", startDate);
                 params.put("endDate", endDate);
-            } else if (Strings.isNotBlank(startDate)) {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 AND wDTO.UpdatedDTG >= :startDate \n");
+            } else if (hasStart) {
+                sql.append(" AND a.UpdatedDTG >= :startDate ");
                 params.put("startDate", startDate);
-            } else if (Strings.isNotBlank(endDate)) {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 AND wDTO.UpdatedDTG <= :endDate \n");
+            } else if (hasEnd) {
+                sql.append(" AND a.UpdatedDTG <= :endDate ");
                 params.put("endDate", endDate);
-            } else {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 \n");
             }
-            sql.append("   LEFT JOIN card.wh_DCTransferDetails wDTD ON wDTD.DCTransferOrderID = wDTO.DCTransferOrderID \n" +
-                    "       AND cat.Code = wDTD.CommodityCodeL2 \n" +
-                    "        LEFT JOIN card.wh_Warehouse wH ON wH.WareHouseID = wDTD.ToWarehouseId \n" +
-                    "        WHERE cat.Deleted = 0 AND cat.Level = 3 \n" +
-                    "        AND wH.WareHouseID IN (:warehouseId) \n" +
-                    "        GROUP BY \n" +
-                    "        cat.Name, \n" +
-                    "        cat.Code, \n" +
-                    "        wH.Name, \n" +
-                    "   wH.WareHouseID \n" +
-                    "        ORDER BY \n" +
-                    "        cat.Name ");
-            params.put("warehouseId", warehouseId);
+
+            sql.append("""
+                    GROUP BY 
+                        b.CommodityNameL2,
+                        b.CommodityCodeL2,
+                        b.ToWarehouseId
+                    """);
+
+            // Union thêm ấn phẩm (mã 52*) theo Ratio và làm tròn giống báo cáo tháng
+            sql.append("""
+                    UNION ALL
+                        SELECT
+                            CommondityName52 AS commodityNameL2,
+                            CommondityCode52 AS commodityCodeL2,
+                            ToWarehouseId AS wareHouseID,
+                            SUM(ROUND(Ratio, 0)) AS soLuongDCDen
+                        FROM (
+                            SELECT
+                                c.CommondityName52 ,
+                                c.CommondityCode52,
+                                b.ToWarehouseId ,
+                                a.code,
+                                SUM(ISNULL(c.Ratio,0)) AS Ratio
+                            FROM Card.wh_DCTransferOrders a
+                            JOIN Card.wh_DCTransferDetails b ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                            JOIN Card.wh_DcTransferDetailsPublication c ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                            WHERE a.Status = 12
+                              AND a.Deleted = 0
+                              AND b.ToWarehouseId IN (:warehouseIds)
+                    """);
+
+            if (hasStart && hasEnd) {
+                sql.append(" AND a.UpdatedDTG BETWEEN :startDate AND :endDate ");
+            } else if (hasStart) {
+                sql.append(" AND a.UpdatedDTG >= :startDate ");
+            } else if (hasEnd) {
+                sql.append(" AND a.UpdatedDTG <= :endDate ");
+            }
+
+            sql.append("""
+                            GROUP BY 
+                                c.CommondityName52,
+                                c.CommondityCode52,
+                                b.ToWarehouseId,
+                                a.code
+                        ) total
+                        GROUP BY
+                            CommondityName52,
+                            CommondityCode52,
+                            ToWarehouseId
+                    """);
+
             return getList(sql.toString(), params, InventoryReportResponse.class);
         }
         return  new ArrayList<>();
@@ -1135,40 +1186,88 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
     public List<InventoryReportResponse> getDataInventoryReportSLXuatKho(List<Integer> warehouseId, String startDate, String endDate) {
         if (CollectionUtils.isNotEmpty(warehouseId)) {
             Map<String, Object> params = new HashMap<>();
-            StringBuilder sql = new StringBuilder();
-            sql.append(" SELECT \n" +
-                    "        cat.Name  AS commodityNameL2, \n" +
-                    "        cat.Code  AS commodityCodeL2, \n" +
-                    "        wH.Name as wareHouseName, \n" +
-                    "        wH.WareHouseID as wareHouseID, \n" +
-                    "        SUM(ISNULL(wDUD.TotalUsedQuantity,0) + ISNULL(wDUD.DisposalQuantity,0)) as soLuongXuatKho \n" +
-                    "        FROM card.wh_CommodityTypeCategory cat \n");
+            // Đồng bộ theo logic báo cáo tháng: xuất dùng/thanh lý (bao gồm cả PublicationDetails)
+            String sql = """
+                    SELECT 
+                        b.CommodityNameL2 AS commodityNameL2,
+                        b.CommodityCodeL2 AS commodityCodeL2,
+                        b.WarehouseID AS wareHouseID,
+                        SUM(ISNULL(b.TotalUsedQuantity,0) + ISNULL(b.DisposalQuantity,0)) AS soLuongXuatKho
+                    FROM Card.wh_DisposalUsageOrders a
+                    JOIN Card.wh_DisposalUsageDetails b 
+                        ON a.code = b.code AND b.Deleted = 0
+                    WHERE a.Status = 12
+                      AND a.Deleted = 0
+                      AND a.SaveDraft = 0
+                      AND b.WarehouseID IN (:warehouseIds)
+                    """;
+
+            params.put("warehouseIds", warehouseId);
+
             if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
-                sql.append(" LEFT JOIN card.wh_DisposalUsageOrders wDUO ON wDUO.Status = 12 AND wDUO.UpdatedDTG BETWEEN :startDate AND :endDate \n");
+                sql += """
+                        AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                        """;
                 params.put("startDate", startDate);
                 params.put("endDate", endDate);
             } else if (Strings.isNotBlank(startDate)) {
-                sql.append(" LEFT JOIN card.wh_DisposalUsageOrders wDUO ON wDUO.Status = 12 AND wDUO.UpdatedDTG >= :startDate \n");
+                sql += """
+                        AND a.UpdatedDTG >= :startDate
+                        """;
                 params.put("startDate", startDate);
             } else if (Strings.isNotBlank(endDate)) {
-                sql.append(" LEFT JOIN card.wh_DisposalUsageOrders wDUO ON wDUO.Status = 12 AND wDUO.UpdatedDTG <= :endDate \n");
+                sql += """
+                        AND a.UpdatedDTG <= :endDate
+                        """;
                 params.put("endDate", endDate);
-            } else {
-                sql.append(" LEFT JOIN card.wh_DisposalUsageOrders wDUO ON wDUO.Status = 12 \n");
             }
-            sql.append("   LEFT JOIN card.wh_DisposalUsageDetails wDUD ON wDUO.Code = wDUD.Code \n" +
-                    "       AND cat.Code = wDUD.CommodityCodeL2\n" +
-                    "        LEFT JOIN card.wh_Warehouse wH ON wH.WareHouseID = wDUD.WareHouseID \n" +
-                    "        WHERE cat.Deleted = 0 AND cat.Level = 3 AND wH.WareHouseID IN (:warehouseId) \n" +
-                    "        GROUP BY \n" +
-                    "        cat.Name, \n" +
-                    "        cat.Code, \n" +
-                    "        wH.Name, \n" +
-                    "        wH.WareHouseID \n" +
-                    "        ORDER BY \n" +
-                    "        cat.Name");
-            params.put("warehouseId", warehouseId);
-            return getList(sql.toString(), params, InventoryReportResponse.class);
+
+            sql += """
+                    GROUP BY 
+                        b.CommodityNameL2, 
+                        b.CommodityCodeL2, 
+                        b.WarehouseID
+                    """;
+
+            // Union PublicationDetails (ấn phẩm đi kèm)
+            sql += """
+                    UNION ALL
+                    SELECT
+                        b.CommodityNameL2 AS commodityNameL2,
+                        b.CommodityCodeL2 AS commodityCodeL2,
+                        b.WarehouseID AS wareHouseID,
+                        SUM(ISNULL(b.totalPublications,0) + ISNULL(b.QuantityUsed,0)) AS soLuongXuatKho
+                    FROM Card.wh_DisposalUsageOrders a
+                    JOIN Card.wh_PublicationDetails b
+                        ON a.code = b.code AND b.Deleted = 0
+                    WHERE a.Status = 12
+                      AND a.Deleted = 0
+                      AND a.SaveDraft = 0
+                      AND b.WarehouseID IN (:warehouseIds)
+                    """;
+
+            if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+                sql += """
+                        AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                        """;
+            } else if (Strings.isNotBlank(startDate)) {
+                sql += """
+                        AND a.UpdatedDTG >= :startDate
+                        """;
+            } else if (Strings.isNotBlank(endDate)) {
+                sql += """
+                        AND a.UpdatedDTG <= :endDate
+                        """;
+            }
+
+            sql += """
+                    GROUP BY 
+                        b.CommodityNameL2, 
+                        b.CommodityCodeL2, 
+                        b.WarehouseID
+                    """;
+
+            return getList(sql, params, InventoryReportResponse.class);
         }
         return  new ArrayList<>();
     }
@@ -1177,43 +1276,382 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
     public List<InventoryReportResponse> getDataInventoryReportSLDCDDi(List<Integer> warehouseId, String startDate, String endDate) {
         if (CollectionUtils.isNotEmpty(warehouseId)) {
             Map<String, Object> params = new HashMap<>();
-            StringBuilder sql = new StringBuilder();
-            sql.append(" SELECT \n" +
-                    "        cat.Name  AS commodityNameL2, \n" +
-                    "        cat.Code  AS commodityCodeL2, \n" +
-                    "        wH.Name as wareHouseName, \n" +
-                    "        wH.WareHouseID as wareHouseID, \n" +
-                    "        SUM(ISNULL(wDTD.DCQuantityTransfer,0)) as soLuongDCDi \n" +
-                    "        FROM card.wh_CommodityTypeCategory cat \n");
+            // Đồng bộ theo logic báo cáo tháng: điều chuyển đi (bao gồm cả ấn phẩm 52*)
+            String sql = """
+                    SELECT 
+                        b.CommodityNameL2 AS commodityNameL2,
+                        b.CommodityCodeL2 AS commodityCodeL2,
+                        a.FromWarehouseId AS wareHouseID,
+                        SUM(b.DCQuantityTransfer) AS soLuongDCDi
+                    FROM Card.wh_DCTransferOrders a
+                    JOIN Card.wh_DCTransferDetails b 
+                        ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                    WHERE a.Status = 12
+                        AND a.Deleted = 0
+                        AND a.FromWarehouseId IN (:warehouseIds)
+                    """;
+
+            params.put("warehouseIds", warehouseId);
+
             if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 AND wDTO.UpdatedDTG BETWEEN :startDate AND :endDate \n");
+                sql += """
+                        AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                        """;
                 params.put("startDate", startDate);
                 params.put("endDate", endDate);
             } else if (Strings.isNotBlank(startDate)) {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 AND wDTO.UpdatedDTG >= :startDate \n");
+                sql += """
+                        AND a.UpdatedDTG >= :startDate
+                        """;
                 params.put("startDate", startDate);
             } else if (Strings.isNotBlank(endDate)) {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 AND wDTO.UpdatedDTG <= :endDate \n");
+                sql += """
+                        AND a.UpdatedDTG <= :endDate
+                        """;
                 params.put("endDate", endDate);
-            } else {
-                sql.append(" LEFT JOIN card.wh_DCTransferOrders wDTO ON wDTO.Status = 12 \n");
             }
-            sql.append("   LEFT JOIN card.wh_DCTransferDetails wDTD ON wDTD.DCTransferOrderID = wDTO.DCTransferOrderID \n" +
-                    "       AND cat.Code = wDTD.CommodityCodeL2 \n" +
-                    "        LEFT JOIN card.wh_Warehouse wH ON wH.WareHouseID = wDTO.FromWarehouseID \n" +
-                    "        WHERE cat.Deleted = 0 AND cat.Level = 3 \n" +
-                    "        AND wH.WareHouseID IN (:warehouseId) \n" +
-                    "        GROUP BY \n" +
-                    "        cat.Name, \n" +
-                    "        cat.Code, \n" +
-                    "        wH.Name, \n" +
-                    "   wH.WareHouseID \n" +
-                    "        ORDER BY \n" +
-                    "        cat.Name ");
-            params.put("warehouseId", warehouseId);
-            return getList(sql.toString(), params, InventoryReportResponse.class);
+
+            sql += """
+                    GROUP BY 
+                        b.CommodityNameL2,
+                        b.CommodityCodeL2,
+                        a.FromWarehouseId
+                    """;
+
+            // Union thêm ấn phẩm (mã 52*) theo Ratio và làm tròn giống báo cáo tháng
+            sql += """
+                    UNION ALL
+                        SELECT
+                              CommondityName52 AS commodityNameL2,
+                              CommondityCode52 AS commodityCodeL2,
+                              FromWarehouseId AS wareHouseID,
+                              SUM(ROUND(Ratio, 0)) AS soLuongDCDi
+                          FROM (
+                            SELECT
+                                    c.CommondityName52,
+                                    c.CommondityCode52,
+                                    a.FromWarehouseId,
+                                    a.Code,
+                                    SUM(ISNULL(c.Ratio,0)) AS Ratio
+                                FROM Card.wh_DCTransferOrders a
+                                JOIN Card.wh_DCTransferDetails b ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                                JOIN Card.wh_DcTransferDetailsPublication c ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                        WHERE a.Status = 12
+                          AND a.Deleted = 0
+                          AND a.FromWarehouseId IN (:warehouseIds)
+                    """;
+
+            if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+                sql += """
+                        AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                        """;
+            } else if (Strings.isNotBlank(startDate)) {
+                sql += """
+                        AND a.UpdatedDTG >= :startDate
+                        """;
+            } else if (Strings.isNotBlank(endDate)) {
+                sql += """
+                        AND a.UpdatedDTG <= :endDate
+                        """;
+            }
+
+            sql += """
+                            GROUP BY 
+                                    c.CommondityName52,
+                                    c.CommondityCode52,
+                                    a.FromWarehouseId,
+                                    a.Code
+                            ) total
+                            GROUP BY
+                                CommondityName52,
+                                CommondityCode52,
+                                FromWarehouseId
+                    """;
+
+            return getList(sql, params, InventoryReportResponse.class);
         }
         return  new ArrayList<>();
+    }
+
+    // ==== BỔ SUNG (InventoryReport) - đồng bộ logic tồn đầu kỳ với báo cáo tháng ====
+
+    @Override
+    public List<InventoryReportResponse> getDataInventoryReportSLDCDiChuaDongHoSo(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("statusHold", GlobalConstant.STATUS_HOLD_INVENTORY);
+
+        String sql = """
+            SELECT 
+                b.CommodityNameL2 AS commodityNameL2,
+                b.CommodityCodeL2 AS commodityCodeL2,
+                a.FromWarehouseId AS wareHouseID,
+                SUM(b.DCQuantityTransfer) AS slDCDiBiHold
+            FROM Card.wh_DCTransferOrders a
+            JOIN Card.wh_DCTransferDetails b 
+                ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+            WHERE a.Status NOT IN (:statusHold)
+                AND a.Deleted = 0
+                AND a.FromWarehouseId IN (:warehouseIds)
+            """;
+
+        if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG BETWEEN :startDate AND :endDate ";
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        } else if (Strings.isNotBlank(startDate)) {
+            sql += " AND a.UpdatedDTG >= :startDate ";
+            params.put("startDate", startDate);
+        } else if (Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG <= :endDate ";
+            params.put("endDate", endDate);
+        }
+
+        sql += """
+            GROUP BY 
+                b.CommodityNameL2,
+                b.CommodityCodeL2,
+                a.FromWarehouseId
+            """;
+
+        sql += """
+                 UNION ALL
+                SELECT
+                                      CommondityName52 AS commodityNameL2,
+                                      CommondityCode52 AS commodityCodeL2,
+                                      FromWarehouseId AS wareHouseID,
+                                      SUM(ROUND(Ratio, 0)) AS slDCDiBiHold
+                FROM (
+                SELECT
+                                      c.CommondityName52 ,
+                                      c.CommondityCode52 ,
+                                      a.FromWarehouseId ,
+                                      a.code,
+                                      SUM(ISNULL(c.Ratio,0)) AS Ratio
+                                 FROM Card.wh_DCTransferOrders a
+                                 JOIN Card.wh_DCTransferDetails b 
+                                     ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                                JOIN Card.wh_DcTransferDetailsPublication c 
+                                ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                         WHERE a.Status NOT IN (:statusHold)
+                             AND a.Deleted = 0
+                             AND a.FromWarehouseId IN (:warehouseIds)
+                         """;
+
+        if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG BETWEEN :startDate AND :endDate ";
+        } else if (Strings.isNotBlank(startDate)) {
+            sql += " AND a.UpdatedDTG >= :startDate ";
+        } else if (Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG <= :endDate ";
+        }
+
+        sql += """
+                GROUP BY
+                    c.CommondityName52,
+                    c.CommondityCode52,
+                    a.FromWarehouseId,
+                    a.Code) total
+                    GROUP BY
+                    total.CommondityName52,
+                    total.CommondityCode52,
+                    total.FromWarehouseId
+                """;
+
+        return getList(sql, params, InventoryReportResponse.class);
+    }
+
+    @Override
+    public List<InventoryReportResponse> getDataInventoryReportSLXDTLChuaDongHoSo(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("statusHold", GlobalConstant.STATUS_HOLD_INVENTORY);
+
+        String sql = """
+        SELECT 
+            b.CommodityNameL2 AS commodityNameL2,
+            b.CommodityCodeL2 AS commodityCodeL2,
+            b.WarehouseID AS wareHouseID,
+            SUM(ISNULL(b.TotalUsedQuantity,0) + ISNULL(b.DisposalQuantity,0)) AS slXuatDungThanhLyBiHold
+        FROM Card.wh_DisposalUsageOrders a
+        JOIN Card.wh_DisposalUsageDetails b 
+            ON a.code = b.code AND b.Deleted = 0
+        WHERE a.Status NOT IN (:statusHold)
+          AND a.Deleted = 0
+          AND a.SaveDraft = 0
+          AND b.WarehouseID IN (:warehouseIds)
+        """;
+
+        if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG BETWEEN :startDate AND :endDate ";
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        } else if (Strings.isNotBlank(startDate)) {
+            sql += " AND a.UpdatedDTG >= :startDate ";
+            params.put("startDate", startDate);
+        } else if (Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG <= :endDate ";
+            params.put("endDate", endDate);
+        }
+
+        sql += """
+        GROUP BY 
+            b.CommodityNameL2, 
+            b.CommodityCodeL2, 
+            b.WarehouseID
+        """;
+
+        sql += """
+            UNION ALL
+            SELECT
+                b.CommodityNameL2 AS commodityNameL2,
+                b.CommodityCodeL2 AS commodityCodeL2,
+                b.WarehouseID AS wareHouseID,
+                SUM(ISNULL(b.totalPublications,0) + ISNULL(b.QuantityUsed,0)) AS slXuatDungThanhLyBiHold
+            FROM Card.wh_DisposalUsageOrders a
+            JOIN Card.wh_PublicationDetails b
+                ON a.code = b.code AND b.Deleted = 0
+            WHERE a.Status NOT IN (:statusHold)
+              AND a.Deleted = 0
+              AND a.SaveDraft = 0
+              AND b.WarehouseID IN (:warehouseIds)
+                """;
+
+        if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG BETWEEN :startDate AND :endDate ";
+        } else if (Strings.isNotBlank(startDate)) {
+            sql += " AND a.UpdatedDTG >= :startDate ";
+        } else if (Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG <= :endDate ";
+        }
+
+        sql += """
+        GROUP BY
+            b.CommodityNameL2,
+            b.CommodityCodeL2,
+            b.WarehouseID
+        """;
+
+        return getList(sql, params, InventoryReportResponse.class);
+    }
+
+    @Override
+    public List<InventoryReportResponse> getDataInventoryReportAnPhamXuatDungTuDieuChuyen(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+
+        String sql = """
+                SELECT
+                    c.CommondityName52 AS commodityNameL2,
+                    c.CommondityCode52 AS commodityCodeL2,
+                    b.WarehouseID AS wareHouseID,
+                    SUM(ISNULL(c.Ratio,0)) AS slAnPhamXuatDungTuDC
+                FROM Card.wh_DisposalUsageOrders a
+                JOIN Card.wh_DisposalUsageDetails b ON a.code = b.code AND b.Deleted = 0
+                JOIN Card.wh_DcTransferDetailsPublication c 
+                ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                WHERE a.Status = 12
+                  AND a.Deleted = 0
+                  AND a.SaveDraft = 0
+                  AND b.WarehouseID IN (:warehouseIds)
+                """;
+
+        if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG BETWEEN :startDate AND :endDate ";
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        } else if (Strings.isNotBlank(startDate)) {
+            sql += " AND a.UpdatedDTG >= :startDate ";
+            params.put("startDate", startDate);
+        } else if (Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG <= :endDate ";
+            params.put("endDate", endDate);
+        }
+
+        sql += """
+        GROUP BY 
+            c.CommondityName52, 
+            c.CommondityCode52, 
+            b.WarehouseID
+        """;
+
+        return getList(sql, params, InventoryReportResponse.class);
+    }
+
+    @Override
+    public List<InventoryReportResponse> getDataInventoryReportAnPhamXuatDungTuDieuChuyenChuaDongHoSo(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("statusHold", GlobalConstant.STATUS_HOLD_INVENTORY);
+
+        String sql = """
+                SELECT
+                    c.CommondityName52 AS commodityNameL2,
+                    c.CommondityCode52 AS commodityCodeL2,
+                    b.WarehouseID AS wareHouseID,
+                    SUM(ISNULL(c.Ratio,0)) AS slAnPhamXuatDungTuDCBiHold
+                FROM Card.wh_DisposalUsageOrders a
+                JOIN Card.wh_DisposalUsageDetails b ON a.code = b.code AND b.Deleted = 0
+                JOIN Card.wh_DcTransferDetailsPublication c 
+                ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                WHERE a.Status NOT IN (:statusHold)
+                  AND a.Deleted = 0
+                  AND a.SaveDraft = 0
+                  AND b.WarehouseID IN (:warehouseIds)
+                """;
+
+        if (Strings.isNotBlank(startDate) && Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG BETWEEN :startDate AND :endDate ";
+            params.put("startDate", startDate);
+            params.put("endDate", endDate);
+        } else if (Strings.isNotBlank(startDate)) {
+            sql += " AND a.UpdatedDTG >= :startDate ";
+            params.put("startDate", startDate);
+        } else if (Strings.isNotBlank(endDate)) {
+            sql += " AND a.UpdatedDTG <= :endDate ";
+            params.put("endDate", endDate);
+        }
+
+        sql += """
+        GROUP BY 
+            c.CommondityName52, 
+            c.CommondityCode52, 
+            b.WarehouseID
+        """;
+
+        return getList(sql, params, InventoryReportResponse.class);
     }
 
     @Override
@@ -2540,7 +2978,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
      * Lấy số lượng và thành tiền nhập kho trong khoảng thời gian
      */
     @Override
-    public List<IInventoryNhapKhoResponse> getDataInventoryInOutStockNhapKho(
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockNhapKho(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -2553,11 +2991,9 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
 
         String sql = """
         SELECT
-            c.CommodityCodeL2,
-            c.CommodityNameL2,
-            c.WarehouseID,
-            SUM(ISNULL(b.QuantityReceived,0)) AS quantityReceived,
-            SUM(ISNULL(b.TotalAmount,0))      AS totalAmount
+            c.CommodityCodeL2 AS commodityCodeL2,
+            SUM(ISNULL(b.QuantityReceived,0)) AS quantity,
+            SUM(ISNULL(b.TotalAmount,0))      AS amount
         FROM card.wh_GoodsReceiptNote a
         JOIN card.wh_GoodsReceiptNoteDetail b
             ON a.GoodsReceiptNoteID = b.GoodsReceiptNoteID AND b.Deleted = 0
@@ -2568,17 +3004,14 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
             AND c.InputCode LIKE 'NK%'
             AND c.WarehouseID IN (:warehouseIds)
             AND a.UpdatedDTG BETWEEN :startDate AND :endDate
-        GROUP BY
-            c.CommodityCodeL2,
-            c.CommodityNameL2,
-            c.WarehouseID
+        GROUP BY c.CommodityCodeL2
         """;
 
         params.put("warehouseIds", warehouseIds);
         params.put("startDate", startDate);
         params.put("endDate", endDate);
 
-        return getList(sql, params, IInventoryNhapKhoResponse.class);
+        return getList(sql, params, InventoryQtyAmountAgg.class);
     }
 
 
@@ -2588,7 +3021,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
      * Join với wh_ReturnReceiptDetail và wh_CommodityTypeCategory để lấy quantityReturn và Price
      */
     @Override
-    public List<IPeriodReReceived> getDataInventoryInOutStockTaiNhap(
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockTaiNhap(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -2599,14 +3032,13 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
 
         Map<String, Object> params = new HashMap<>();
 
-        // Khớp query nghiệp vụ: group theo (c.Name, d.WarehouseID), đồng thời giữ code để map
+        // Lấy số lượng và thành tiền tái nhập theo mã HHDV cấp 2 (group theo code)
         String sql = """
             SELECT
                 c.Code AS commodityCodeL2,
-                c.Name AS commodityNameL2,
-                d.WarehouseID AS warehouseId,
-                SUM(b.QuantityReturn)   AS quantity,
-                SUM(ISNULL(b.Price, 0)) AS amount
+                SUM(ISNULL(b.QuantityReturn, 0)) AS quantity,
+                -- Giữ nguyên logic cũ đang lấy thành tiền: SUM(Price)
+                SUM(ISNULL(b.Price, 0))          AS amount
             FROM Card.wh_ReturnReceipt a
             JOIN Card.wh_ReturnReceiptDetail b
                 ON a.ReturnReceiptID = b.ReturnReceiptID AND b.Deleted = 0
@@ -2618,17 +3050,14 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
                 AND a.Deleted = 0
                 AND a.UpdatedDTG BETWEEN :startDate AND :endDate
                 AND d.WarehouseID IN (:warehouseIds)
-            GROUP BY
-                c.Code,
-                c.Name,
-                d.WarehouseID
+            GROUP BY c.Code
             """;
 
         params.put("warehouseIds", warehouseIds);
         params.put("startDate", startDate);
         params.put("endDate", endDate);
 
-        return getList(sql, params, IPeriodReReceived.class);
+        return getList(sql, params, InventoryQtyAmountAgg.class);
     }
 
     /**
@@ -2637,7 +3066,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
      * Join với wh_DisposalUsageDetails để lấy Quantity và TotalAmount
      */
     @Override
-    public List<IPeriodIssued> getDataInventoryInOutStockXuatKho(
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockXuatKho(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -2648,13 +3077,11 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
 
         Map<String, Object> params = new HashMap<>();
 
-        // Khớp query nghiệp vụ: group theo (CommodityNameL2, WarehouseID), đồng thời giữ code để map
+        // Xuất dùng/thanh lý: đồng bộ quantity theo TotalUsedQuantity + DisposalQuantity (giống nghiệp vụ báo cáo tháng)
         String sql = """
                 SELECT
                     b.CommodityCodeL2 AS commodityCodeL2,
-                    b.CommodityNameL2 AS commodityNameL2,
-                    b.WarehouseID     AS warehouseId,
-                    SUM(ISNULL(b.Quantity, 0))    AS quantity,
+                    SUM(ISNULL(b.TotalUsedQuantity, 0) + ISNULL(b.DisposalQuantity, 0)) AS quantity,
                     SUM(ISNULL(b.TotalAmount, 0)) AS amount
                 FROM Card.wh_DisposalUsageOrders a
                 JOIN Card.wh_DisposalUsageDetails b
@@ -2663,17 +3090,14 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
                     AND a.Deleted = 0
                     AND b.WarehouseID IN (:warehouseIds)
                     AND a.UpdatedDTG BETWEEN :startDate AND :endDate
-                GROUP BY
-                    b.CommodityCodeL2,
-                    b.CommodityNameL2,
-                    b.WarehouseID
+                GROUP BY b.CommodityCodeL2
                 """;
 
         params.put("warehouseIds", warehouseIds);
         params.put("startDate", startDate);
         params.put("endDate", endDate);
 
-        return getList(sql, params, IPeriodIssued.class);
+        return getList(sql, params, InventoryQtyAmountAgg.class);
     }
 
     /**
@@ -2799,7 +3223,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
 
 
     @Override
-    public List<IInventoryCurrentStock> getDataInventoryInOutStockCurrentStock(
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockCurrentStock(
             List<Integer> warehouseIds
     ) {
         if (CollectionUtils.isEmpty(warehouseIds)) {
@@ -2811,7 +3235,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
                 SELECT
                     CommodityCodeL2 AS commodityCodeL2,
                     SUM(ISNULL(Quantity, 0) - ISNULL(ExportQuantity, 0)) AS quantity,
-                    SUM((ISNULL(Quantity, 0) - ISNULL(ExportQuantity, 0))* ISNULL(UnitPrice, 0)) AS amount
+                    SUM((ISNULL(Quantity, 0) - ISNULL(ExportQuantity, 0)) * ISNULL(UnitPrice, 0)) AS amount
                 FROM Card.wh_Inventory
                 WHERE WarehouseID IN (:warehouseIds)
                   AND Deleted = 0
@@ -2821,11 +3245,11 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
                 """;
 
         params.put("warehouseIds", warehouseIds);
-        return getList(sql, params, IInventoryCurrentStock.class);
+        return getList(sql, params, InventoryQtyAmountAgg.class);
     }
 
     @Override
-    public List<IDcTransferAgg> getDataInventoryInOutStockDCDen(
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockDCDen(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -2835,6 +3259,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
         }
 
         Map<String, Object> params = new HashMap<>();
+        // Điều chuyển đến (bao gồm cả ấn phẩm mã 52* theo Ratio)
         String sql = """
             SELECT
                 b.CommodityCodeL2 AS commodityCodeL2,
@@ -2848,16 +3273,42 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
                 AND b.ToWarehouseId IN (:warehouseIds)
                 AND a.UpdatedDTG BETWEEN :startDate AND :endDate
             GROUP BY b.CommodityCodeL2
+
+            UNION ALL
+            SELECT
+                total.CommondityCode52 AS commodityCodeL2,
+                SUM(ROUND(total.Ratio, 0)) AS quantity,
+                SUM(ROUND(total.Ratio, 0) * total.Price) AS amount
+            FROM (
+                SELECT
+                    c.CommondityCode52,
+                    a.Code,
+                    SUM(ISNULL(c.Ratio, 0)) AS Ratio,
+                    MAX(ISNULL(c.Price, 0)) AS Price
+                FROM Card.wh_DCTransferOrders a
+                JOIN Card.wh_DCTransferDetails b
+                    ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                JOIN Card.wh_DcTransferDetailsPublication c
+                    ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                WHERE a.Status = 12
+                    AND a.Deleted = 0
+                    AND b.ToWarehouseId IN (:warehouseIds)
+                    AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                GROUP BY
+                    c.CommondityCode52,
+                    a.Code
+            ) total
+            GROUP BY total.CommondityCode52
             """;
 
         params.put("warehouseIds", warehouseIds);
         params.put("startDate", startDate);
         params.put("endDate", endDate);
-        return getList(sql, params, IDcTransferAgg.class);
+        return getList(sql, params, InventoryQtyAmountAgg.class);
     }
 
     @Override
-    public List<IDcTransferAgg> getDataInventoryInOutStockDCDi(
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockDCDi(
             List<Integer> warehouseIds,
             String startDate,
             String endDate
@@ -2867,6 +3318,7 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
         }
 
         Map<String, Object> params = new HashMap<>();
+        // Điều chuyển đi (bao gồm cả ấn phẩm mã 52* theo Ratio)
         String sql = """
             SELECT
                 b.CommodityCodeL2 AS commodityCodeL2,
@@ -2880,12 +3332,223 @@ public class NativeQueryRepositoryImpl extends CardSchemaBaseRepository implemen
                 AND a.FromWarehouseId IN (:warehouseIds)
                 AND a.UpdatedDTG BETWEEN :startDate AND :endDate
             GROUP BY b.CommodityCodeL2
+
+            UNION ALL
+            SELECT
+                total.CommondityCode52 AS commodityCodeL2,
+                SUM(ROUND(total.Ratio, 0)) AS quantity,
+                SUM(ROUND(total.Ratio, 0) * total.Price) AS amount
+            FROM (
+                SELECT
+                    c.CommondityCode52,
+                    a.Code,
+                    SUM(ISNULL(c.Ratio, 0)) AS Ratio,
+                    MAX(ISNULL(c.Price, 0)) AS Price
+                FROM Card.wh_DCTransferOrders a
+                JOIN Card.wh_DCTransferDetails b
+                    ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                JOIN Card.wh_DcTransferDetailsPublication c
+                    ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                WHERE a.Status = 12
+                    AND a.Deleted = 0
+                    AND a.FromWarehouseId IN (:warehouseIds)
+                    AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                GROUP BY
+                    c.CommondityCode52,
+                    a.Code
+            ) total
+            GROUP BY total.CommondityCode52
             """;
 
         params.put("warehouseIds", warehouseIds);
         params.put("startDate", startDate);
         params.put("endDate", endDate);
-        return getList(sql, params, IDcTransferAgg.class);
+        return getList(sql, params, InventoryQtyAmountAgg.class);
+    }
+
+    @Override
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockXuatDungThanhLyBiHold(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("statusHold", GlobalConstant.STATUS_HOLD_INVENTORY);
+        params.put("startDate", startDate);
+        params.put("endDate", endDate);
+
+        String sql = """
+            SELECT
+                b.CommodityCodeL2 AS commodityCodeL2,
+                SUM(ISNULL(b.TotalUsedQuantity,0) + ISNULL(b.DisposalQuantity,0)) AS quantity,
+                SUM(ISNULL(b.TotalAmount,0)) AS amount
+            FROM Card.wh_DisposalUsageOrders a
+            JOIN Card.wh_DisposalUsageDetails b
+                ON a.code = b.code AND b.Deleted = 0
+            WHERE a.Status NOT IN (:statusHold)
+              AND a.Deleted = 0
+              AND a.SaveDraft = 0
+              AND b.WarehouseID IN (:warehouseIds)
+              AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+            GROUP BY b.CommodityCodeL2
+
+            UNION ALL
+            SELECT
+                b.CommodityCodeL2 AS commodityCodeL2,
+                SUM(ISNULL(b.totalPublications,0) + ISNULL(b.QuantityUsed,0)) AS quantity,
+                SUM(ISNULL(b.TotalAmount,0)) AS amount
+            FROM Card.wh_DisposalUsageOrders a
+            JOIN Card.wh_PublicationDetails b
+                ON a.code = b.code AND b.Deleted = 0
+            WHERE a.Status NOT IN (:statusHold)
+              AND a.Deleted = 0
+              AND a.SaveDraft = 0
+              AND b.WarehouseID IN (:warehouseIds)
+              AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+            GROUP BY b.CommodityCodeL2
+            """;
+
+        return getList(sql, params, InventoryQtyAmountAgg.class);
+    }
+
+    @Override
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockDCDiBiHold(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("statusHold", GlobalConstant.STATUS_HOLD_INVENTORY);
+        params.put("startDate", startDate);
+        params.put("endDate", endDate);
+
+        String sql = """
+            SELECT
+                b.CommodityCodeL2 AS commodityCodeL2,
+                SUM(ISNULL(b.DCQuantityTransfer, 0)) AS quantity,
+                SUM(ISNULL(b.TotalFee, 0)) AS amount
+            FROM Card.wh_DCTransferOrders a
+            JOIN Card.wh_DCTransferDetails b
+                ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+            WHERE a.Status NOT IN (:statusHold)
+              AND a.Deleted = 0
+              AND a.FromWarehouseId IN (:warehouseIds)
+              AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+            GROUP BY b.CommodityCodeL2
+
+            UNION ALL
+            SELECT
+                total.CommondityCode52 AS commodityCodeL2,
+                SUM(ROUND(total.Ratio, 0)) AS quantity,
+                SUM(ROUND(total.Ratio, 0) * total.Price) AS amount
+            FROM (
+                SELECT
+                    c.CommondityCode52,
+                    a.Code,
+                    SUM(ISNULL(c.Ratio, 0)) AS Ratio,
+                    MAX(ISNULL(c.Price, 0)) AS Price
+                FROM Card.wh_DCTransferOrders a
+                JOIN Card.wh_DCTransferDetails b
+                    ON a.DCTransferOrderID = b.DCTransferOrderID AND b.Deleted = 0
+                JOIN Card.wh_DcTransferDetailsPublication c
+                    ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+                WHERE a.Status NOT IN (:statusHold)
+                  AND a.Deleted = 0
+                  AND a.FromWarehouseId IN (:warehouseIds)
+                  AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+                GROUP BY
+                    c.CommondityCode52,
+                    a.Code
+            ) total
+            GROUP BY total.CommondityCode52
+            """;
+
+        return getList(sql, params, InventoryQtyAmountAgg.class);
+    }
+
+    @Override
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockAnPhamXuatDungTuDC(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("startDate", startDate);
+        params.put("endDate", endDate);
+
+        // Ấn phẩm đi kèm từ điều chuyển đã đóng hồ sơ (Status = 12)
+        String sql = """
+            SELECT
+                c.CommondityCode52 AS commodityCodeL2,
+                SUM(ISNULL(c.Ratio, 0)) AS quantity,
+                SUM(ISNULL(c.Ratio, 0) * ISNULL(c.Price, 0)) AS amount
+            FROM Card.wh_DisposalUsageOrders a
+            JOIN Card.wh_DisposalUsageDetails b
+                ON a.code = b.code AND b.Deleted = 0
+            JOIN Card.wh_DcTransferDetailsPublication c
+                ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+            WHERE a.Status = 12
+              AND a.Deleted = 0
+              AND a.SaveDraft = 0
+              AND b.WarehouseID IN (:warehouseIds)
+              AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+            GROUP BY c.CommondityCode52
+            """;
+
+        return getList(sql, params, InventoryQtyAmountAgg.class);
+    }
+
+    @Override
+    public List<InventoryQtyAmountAgg> getDataInventoryInOutStockAnPhamXuatDungTuDCBiHold(
+            List<Integer> warehouseIds,
+            String startDate,
+            String endDate
+    ) {
+        if (CollectionUtils.isEmpty(warehouseIds)) {
+            return new ArrayList<>();
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("warehouseIds", warehouseIds);
+        params.put("statusHold", GlobalConstant.STATUS_HOLD_INVENTORY);
+        params.put("startDate", startDate);
+        params.put("endDate", endDate);
+
+        // Ấn phẩm đi kèm từ điều chuyển chưa đóng hồ sơ (Status NOT IN hold)
+        String sql = """
+            SELECT
+                c.CommondityCode52 AS commodityCodeL2,
+                SUM(ISNULL(c.Ratio, 0)) AS quantity,
+                SUM(ISNULL(c.Ratio, 0) * ISNULL(c.Price, 0)) AS amount
+            FROM Card.wh_DisposalUsageOrders a
+            JOIN Card.wh_DisposalUsageDetails b
+                ON a.code = b.code AND b.Deleted = 0
+            JOIN Card.wh_DcTransferDetailsPublication c
+                ON c.DCTransferDetailsId = b.DCTransferDetailsId AND c.Deleted = 0
+            WHERE a.Status NOT IN (:statusHold)
+              AND a.Deleted = 0
+              AND a.SaveDraft = 0
+              AND b.WarehouseID IN (:warehouseIds)
+              AND a.UpdatedDTG BETWEEN :startDate AND :endDate
+            GROUP BY c.CommondityCode52
+            """;
+
+        return getList(sql, params, InventoryQtyAmountAgg.class);
     }
 
     @Override

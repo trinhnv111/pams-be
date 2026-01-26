@@ -25,4 +25,11 @@ public class InventoryReportResponse {
     Double soLuongXuatKho;
     Double soLuongDCDi;
 
+    // ==== BỔ SUNG PHỤC VỤ TÍNH TỒN ĐẦU KỲ (đồng bộ logic với báo cáo tháng) ====
+    // Các trường này được fill từ các native query riêng (hold / ấn phẩm đi kèm)
+    Double slXuatDungThanhLyBiHold;
+    Double slDCDiBiHold;
+    Double slAnPhamXuatDungTuDC;
+    Double slAnPhamXuatDungTuDCBiHold;
+
 }

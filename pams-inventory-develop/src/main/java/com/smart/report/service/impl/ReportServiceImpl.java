@@ -502,7 +502,7 @@ public class ReportServiceImpl implements ReportService {
             dataNhapKhoMapping = dataNhapKho.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongNhapKho(e1.getSoLuongNhapKho()+e2.getSoLuongNhapKho());
@@ -518,7 +518,7 @@ public class ReportServiceImpl implements ReportService {
             dataTaiNhapMapping = dataTaiNhap.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongTaiNhap(e1.getSoLuongTaiNhap()+e2.getSoLuongTaiNhap());
@@ -535,7 +535,7 @@ public class ReportServiceImpl implements ReportService {
             dataDCDenMapping = dataDCDen.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongDCDen(e1.getSoLuongDCDen()+e2.getSoLuongDCDen());
@@ -552,7 +552,7 @@ public class ReportServiceImpl implements ReportService {
             dataXuatKhoMapping = dataXuatKho.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongXuatKho(e1.getSoLuongXuatKho()+e2.getSoLuongXuatKho());
@@ -569,7 +569,7 @@ public class ReportServiceImpl implements ReportService {
             dataDCDiMapping = dataDCDi.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongDCDi(e1.getSoLuongDCDi()+e2.getSoLuongDCDi());
@@ -586,7 +586,7 @@ public class ReportServiceImpl implements ReportService {
             dataDCDiTuNgayDenHienTaiMapping = dataDCDiTuNgayDenHienTai.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongDCDi(e1.getSoLuongDCDi()+e2.getSoLuongDCDi());
@@ -603,7 +603,7 @@ public class ReportServiceImpl implements ReportService {
             dataNhapKhoTuNgayDenHienTaiMapping = dataNhapKhoTuNgayDenHienTai.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongNhapKho(e1.getSoLuongNhapKho()+e2.getSoLuongNhapKho());
@@ -619,7 +619,7 @@ public class ReportServiceImpl implements ReportService {
             dataTaiNhapTuNgayDenHienTaiMapping = dataTaiNhapTuNgayDenHienTai.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongTaiNhap(e1.getSoLuongTaiNhap()+e2.getSoLuongTaiNhap());
@@ -636,7 +636,7 @@ public class ReportServiceImpl implements ReportService {
             dataDCDenTuNgayDenHienTaiMapping = dataDCDenTuNgayDenHienTai.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongDCDen(e1.getSoLuongDCDen()+e2.getSoLuongDCDen());
@@ -653,12 +653,90 @@ public class ReportServiceImpl implements ReportService {
             dataXuatKhoTuNgayDenHienTaiMapping = dataXuatKhoTuNgayDenHienTai.stream().filter(Objects::nonNull)
                     .filter(el->Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
                     .collect(Collectors.toMap(
-                            el -> el.getCommodityCodeL2() + el.getWareHouseID(),   // key
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),   // key
                             e -> e,                                                 // value
                             (e1, e2) -> {
                                 e1.setSoLuongXuatKho(e1.getSoLuongXuatKho()+e2.getSoLuongXuatKho());
                                 return e1;
                             }                                          // merge -> cộng dồn và chọn e1
+                    ));
+        }
+
+        // ==== BỔ SUNG dữ liệu HOLD + ẤN PHẨM (đồng bộ logic tồn đầu kỳ với báo cáo tháng) ====
+        var dataXuatDungThanhLyBiHold = nativeQueryRepository.getDataInventoryReportSLXDTLChuaDongHoSo(
+                request.getWarehouseIds(), null, null);
+        Map<String, InventoryReportResponse> dataXuatDungThanhLyBiHoldMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataXuatDungThanhLyBiHold)) {
+            dataXuatDungThanhLyBiHoldMapping = dataXuatDungThanhLyBiHold.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),
+                            e -> e,
+                            (e1, e2) -> {
+                                double v1 = Optional.ofNullable(e1.getSlXuatDungThanhLyBiHold()).orElse(0D);
+                                double v2 = Optional.ofNullable(e2.getSlXuatDungThanhLyBiHold()).orElse(0D);
+                                e1.setSlXuatDungThanhLyBiHold(v1 + v2);
+                                return e1;
+                            }
+                    ));
+        }
+
+        var dataDCDiBiHold = nativeQueryRepository.getDataInventoryReportSLDCDiChuaDongHoSo(
+                request.getWarehouseIds(), null, null);
+        Map<String, InventoryReportResponse> dataDCDiBiHoldMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataDCDiBiHold)) {
+            dataDCDiBiHoldMapping = dataDCDiBiHold.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),
+                            e -> e,
+                            (e1, e2) -> {
+                                double v1 = Optional.ofNullable(e1.getSlDCDiBiHold()).orElse(0D);
+                                double v2 = Optional.ofNullable(e2.getSlDCDiBiHold()).orElse(0D);
+                                e1.setSlDCDiBiHold(v1 + v2);
+                                return e1;
+                            }
+                    ));
+        }
+
+        // Ấn phẩm đi kèm theo điều chuyển (mã 52*) - dùng trong công thức tồn đầu kỳ
+        var dataAnPhamXuatDungTuDieuChuyen = nativeQueryRepository.getDataInventoryReportAnPhamXuatDungTuDieuChuyen(
+                request.getWarehouseIds(), request.getStartDate(), endDateSQL);
+        Map<String, InventoryReportResponse> dataAnPhamXuatDungTuDieuChuyenMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataAnPhamXuatDungTuDieuChuyen)) {
+            dataAnPhamXuatDungTuDieuChuyenMapping = dataAnPhamXuatDungTuDieuChuyen.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),
+                            e -> e,
+                            (e1, e2) -> {
+                                double v1 = Optional.ofNullable(e1.getSlAnPhamXuatDungTuDC()).orElse(0D);
+                                double v2 = Optional.ofNullable(e2.getSlAnPhamXuatDungTuDC()).orElse(0D);
+                                e1.setSlAnPhamXuatDungTuDC(v1 + v2);
+                                return e1;
+                            }
+                    ));
+        }
+
+        var dataAnPhamXuatDungTuDieuChuyenBiHold = nativeQueryRepository.getDataInventoryReportAnPhamXuatDungTuDieuChuyenChuaDongHoSo(
+                request.getWarehouseIds(), request.getStartDate(), endDateSQL);
+        Map<String, InventoryReportResponse> dataAnPhamXuatDungTuDieuChuyenBiHoldMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataAnPhamXuatDungTuDieuChuyenBiHold)) {
+            dataAnPhamXuatDungTuDieuChuyenBiHoldMapping = dataAnPhamXuatDungTuDieuChuyenBiHold.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()) && Objects.nonNull(el.getWareHouseID()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase() + el.getWareHouseID(),
+                            e -> e,
+                            (e1, e2) -> {
+                                double v1 = Optional.ofNullable(e1.getSlAnPhamXuatDungTuDCBiHold()).orElse(0D);
+                                double v2 = Optional.ofNullable(e2.getSlAnPhamXuatDungTuDCBiHold()).orElse(0D);
+                                e1.setSlAnPhamXuatDungTuDCBiHold(v1 + v2);
+                                return e1;
+                            }
                     ));
         }
 
@@ -766,7 +844,10 @@ public class ReportServiceImpl implements ReportService {
                     // Xử lý lỗi nếu cần
                 }
             }
-            var keyMap = rowData.getCommodityCodeL2() + rowData.getWareHouseID();
+            String codeL2Key = Strings.isNotBlank(rowData.getCommodityCodeL2())
+                    ? rowData.getCommodityCodeL2().trim().toUpperCase()
+                    : "";
+            var keyMap = codeL2Key + rowData.getWareHouseID();
             Double slNhapKho = BigDecimal.ZERO.doubleValue();
             Double slTaiNhap = BigDecimal.ZERO.doubleValue();
             Double slDCDen = BigDecimal.ZERO.doubleValue();
@@ -802,35 +883,105 @@ public class ReportServiceImpl implements ReportService {
             }
             /// Cot ton kho dau ky
 
-            Double slTonKho = Objects.nonNull(rowData.getTotalQuantity()) ? rowData.getTotalQuantity() : BigDecimal.ZERO.doubleValue();
-            Double slNhapKhoTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
-            Double slTaiNhapTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
-            Double slDCDenTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
-            Double slXuatKhoTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
-            Double slDCDiTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
+            // ==== CODE CŨ (đóng lại) - tồn đầu kỳ theo công thức cũ (KHÔNG DÙNG NỮA) ====
+//            Double slTonKho = Objects.nonNull(rowData.getTotalQuantity()) ? rowData.getTotalQuantity() : BigDecimal.ZERO.doubleValue();
+//            Double slNhapKhoTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
+//            Double slTaiNhapTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
+//            Double slDCDenTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
+//            Double slXuatKhoTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
+//            Double slDCDiTuNgayDenHienTai = BigDecimal.ZERO.doubleValue();
+//            if (Objects.nonNull(dataNhapKhoTuNgayDenHienTaiMapping.get(keyMap))) {
+//                slNhapKhoTuNgayDenHienTai = dataNhapKhoTuNgayDenHienTaiMapping.get(keyMap).getSoLuongNhapKho();
+//            }
+//            if (Objects.nonNull(dataTaiNhapTuNgayDenHienTaiMapping.get(keyMap))) {
+//                slTaiNhapTuNgayDenHienTai = dataTaiNhapTuNgayDenHienTaiMapping.get(keyMap).getSoLuongTaiNhap();
+//            }
+//            if (Objects.nonNull(dataDCDenTuNgayDenHienTaiMapping.get(keyMap))) {
+//                slDCDenTuNgayDenHienTai = dataDCDenTuNgayDenHienTaiMapping.get(keyMap).getSoLuongDCDen();
+//            }
+//            if (Objects.nonNull(dataXuatKhoTuNgayDenHienTaiMapping.get(keyMap))) {
+//                slXuatKhoTuNgayDenHienTai = dataXuatKhoTuNgayDenHienTaiMapping.get(keyMap).getSoLuongXuatKho();
+//            }
+//            if (Objects.nonNull(dataDCDiTuNgayDenHienTaiMapping.get(keyMap))) {
+//                slDCDiTuNgayDenHienTai = dataDCDiTuNgayDenHienTaiMapping.get(keyMap).getSoLuongDCDi();
+//            }
+//            Double tonKhoDauKy = slTonKho - slNhapKhoTuNgayDenHienTai - slDCDenTuNgayDenHienTai - slTaiNhapTuNgayDenHienTai
+//                    + slXuatKhoTuNgayDenHienTai + slDCDiTuNgayDenHienTai;
+//            cellSoTonDauKy.setCellValue(formatBigDecimal(BigDecimal.valueOf(tonKhoDauKy)));
+
+            // ==== CODE MỚI - Đồng bộ logic "tồn đầu kỳ" giống hệt báo cáo tháng ====
+            BigDecimal slTonKhoHienTaiBD = toBigDecimal(Objects.nonNull(rowData.getTotalQuantity())
+                    ? rowData.getTotalQuantity()
+                    : 0D);
+
+            BigDecimal slNhapKhoTuNgayDenHienTaiBD = BigDecimal.ZERO;
             if (Objects.nonNull(dataNhapKhoTuNgayDenHienTaiMapping.get(keyMap))) {
-                slNhapKhoTuNgayDenHienTai = dataNhapKhoTuNgayDenHienTaiMapping.get(keyMap).getSoLuongNhapKho();
+                slNhapKhoTuNgayDenHienTaiBD = toBigDecimal(dataNhapKhoTuNgayDenHienTaiMapping.get(keyMap).getSoLuongNhapKho());
             }
+
+            BigDecimal slTaiNhapTuNgayDenHienTaiBD = BigDecimal.ZERO;
             if (Objects.nonNull(dataTaiNhapTuNgayDenHienTaiMapping.get(keyMap))) {
-                slTaiNhapTuNgayDenHienTai = dataTaiNhapTuNgayDenHienTaiMapping.get(keyMap).getSoLuongTaiNhap();
+                slTaiNhapTuNgayDenHienTaiBD = toBigDecimal(dataTaiNhapTuNgayDenHienTaiMapping.get(keyMap).getSoLuongTaiNhap());
             }
+
+            BigDecimal slDCDenTuNgayDenHienTaiBD = BigDecimal.ZERO;
             if (Objects.nonNull(dataDCDenTuNgayDenHienTaiMapping.get(keyMap))) {
-                slDCDenTuNgayDenHienTai = dataDCDenTuNgayDenHienTaiMapping.get(keyMap).getSoLuongDCDen();
+                slDCDenTuNgayDenHienTaiBD = toBigDecimal(dataDCDenTuNgayDenHienTaiMapping.get(keyMap).getSoLuongDCDen());
             }
+
+            BigDecimal slXuatDungThanhLyTuNgayDenHienTaiBD = BigDecimal.ZERO;
             if (Objects.nonNull(dataXuatKhoTuNgayDenHienTaiMapping.get(keyMap))) {
-                slXuatKhoTuNgayDenHienTai = dataXuatKhoTuNgayDenHienTaiMapping.get(keyMap).getSoLuongXuatKho();
+                // dataXuatKhoTuNgayDenHienTaiMapping đã được đồng bộ theo logic báo cáo tháng (bao gồm PublicationDetails)
+                slXuatDungThanhLyTuNgayDenHienTaiBD = toBigDecimal(dataXuatKhoTuNgayDenHienTaiMapping.get(keyMap).getSoLuongXuatKho());
             }
+
+            BigDecimal slDCDiTuNgayDenHienTaiBD = BigDecimal.ZERO;
             if (Objects.nonNull(dataDCDiTuNgayDenHienTaiMapping.get(keyMap))) {
-                slDCDiTuNgayDenHienTai = dataDCDiTuNgayDenHienTaiMapping.get(keyMap).getSoLuongDCDi();
+                slDCDiTuNgayDenHienTaiBD = toBigDecimal(dataDCDiTuNgayDenHienTaiMapping.get(keyMap).getSoLuongDCDi());
             }
-            Double tonKhoDauKy = slTonKho - slNhapKhoTuNgayDenHienTai - slDCDenTuNgayDenHienTai - slTaiNhapTuNgayDenHienTai
-                    + slXuatKhoTuNgayDenHienTai + slDCDiTuNgayDenHienTai;
-            cellSoTonDauKy.setCellValue(formatBigDecimal(BigDecimal.valueOf(tonKhoDauKy)));
+
+            BigDecimal slXuatDungThanhLyBiHoldBD = BigDecimal.ZERO;
+            if (Objects.nonNull(dataXuatDungThanhLyBiHoldMapping.get(keyMap))) {
+                slXuatDungThanhLyBiHoldBD = toBigDecimal(dataXuatDungThanhLyBiHoldMapping.get(keyMap).getSlXuatDungThanhLyBiHold());
+            }
+
+            BigDecimal slDCDiBiHoldBD = BigDecimal.ZERO;
+            if (Objects.nonNull(dataDCDiBiHoldMapping.get(keyMap))) {
+                slDCDiBiHoldBD = toBigDecimal(dataDCDiBiHoldMapping.get(keyMap).getSlDCDiBiHold());
+            }
+
+            BigDecimal slAnPhamXuatDungTuDCBD = BigDecimal.ZERO;
+            if (Objects.nonNull(dataAnPhamXuatDungTuDieuChuyenMapping.get(keyMap))) {
+                slAnPhamXuatDungTuDCBD = toBigDecimal(dataAnPhamXuatDungTuDieuChuyenMapping.get(keyMap).getSlAnPhamXuatDungTuDC());
+            }
+
+            BigDecimal slAnPhamXuatDungTuDCBiHoldBD = BigDecimal.ZERO;
+            if (Objects.nonNull(dataAnPhamXuatDungTuDieuChuyenBiHoldMapping.get(keyMap))) {
+                slAnPhamXuatDungTuDCBiHoldBD = toBigDecimal(dataAnPhamXuatDungTuDieuChuyenBiHoldMapping.get(keyMap).getSlAnPhamXuatDungTuDCBiHold());
+            }
+
+            // Công thức giống hệt báo cáo tháng:
+            // tồn đầu kỳ = tồn hiện tại
+            //            - (nhập + tái nhập + điều chuyển đến)
+            //            + (xuất dùng/thanh lý + điều chuyển đi + xuất dùng/thanh lý bị hold + điều chuyển đi bị hold
+            //               + ấn phẩm xuất dùng từ ĐC + ấn phẩm xuất dùng từ ĐC bị hold)
+            BigDecimal tonKhoDauKyBD = slTonKhoHienTaiBD
+                    .subtract(slNhapKhoTuNgayDenHienTaiBD.add(slTaiNhapTuNgayDenHienTaiBD).add(slDCDenTuNgayDenHienTaiBD))
+                    .add(slXuatDungThanhLyTuNgayDenHienTaiBD.add(slDCDiTuNgayDenHienTaiBD).add(slXuatDungThanhLyBiHoldBD)
+                            .add(slDCDiBiHoldBD).add(slAnPhamXuatDungTuDCBD).add(slAnPhamXuatDungTuDCBiHoldBD));
+
+            cellSoTonDauKy.setCellValue(formatBigDecimal(tonKhoDauKyBD));
             if (Objects.nonNull(dataDCDiMapping.get(keyMap))) {
                 slDCDi = dataDCDiMapping.get(keyMap).getSoLuongDCDi();
             }
-            Double tonKhoHienTai = tonKhoDauKy + slNhapKho + slDCDen + slTaiNhap - slXuatKho - slDCDi;
-            cellTotalQuantity.setCellValue(formatBigDecimal(BigDecimal.valueOf(tonKhoHienTai)));
+            // Giữ nguyên công thức tồn cuối kỳ hiện tại của báo cáo inventoryReport
+            BigDecimal tonKhoHienTaiBD = tonKhoDauKyBD
+                    .add(toBigDecimal(slNhapKho))
+                    .add(toBigDecimal(slDCDen))
+                    .add(toBigDecimal(slTaiNhap))
+                    .subtract(toBigDecimal(slXuatKho))
+                    .subtract(toBigDecimal(slDCDi));
+            cellTotalQuantity.setCellValue(formatBigDecimal(tonKhoHienTaiBD));
 
         }
 
@@ -6110,101 +6261,63 @@ public class ReportServiceImpl implements ReportService {
 
         // Note: mapLstHhLevel1 đã được tạo ở bước 5.3.1 (sau khi lấy responses)
 
-        // 5. Lấy dữ liệu nhập kho (số lượng và thành tiền)
+        // 5. Lấy dữ liệu trong kỳ (số lượng và thành tiền) - dùng chung 1 DTO InventoryQtyAmountAgg
         var dataNhapKho = nativeQueryRepository.getDataInventoryInOutStockNhapKho(
                 request.getWarehouseIds(), startDate, endDate);
-        Map<String, IInventoryNhapKhoResponse> dataNhapKhoMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> dataNhapKhoMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataNhapKho)) {
-
             dataNhapKhoMapping = dataNhapKho.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IInventoryNhapKhoResponse::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> new IInventoryNhapKhoResponse() {
-                                @Override
-                                public String getCommodityCodeL2() {
-                                    return e1.getCommodityCodeL2();
-                                }
-
-                                @Override
-                                public BigDecimal getQuantityReceived() {
-                                    return (e1.getQuantityReceived() != null ? e1.getQuantityReceived() : BigDecimal.ZERO)
-                                            .add(e2.getQuantityReceived() != null ? e2.getQuantityReceived() : BigDecimal.ZERO);
-                                }
-
-                                @Override
-                                public BigDecimal getTotalAmount() {
-                                    return (e1.getTotalAmount() != null ? e1.getTotalAmount() : BigDecimal.ZERO)
-                                            .add(e2.getTotalAmount() != null ? e2.getTotalAmount() : BigDecimal.ZERO);
-                                }
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
                             }
                     ));
         }
 
-        // 5.1. Lấy dữ liệu tái nhập kho (số lượng và thành tiền)
         var dataTaiNhap = nativeQueryRepository.getDataInventoryInOutStockTaiNhap(
                 request.getWarehouseIds(), startDate, endDate);
-        Map<String, IPeriodReReceived> dataTaiNhapMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> dataTaiNhapMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataTaiNhap)) {
-            // Query đã group theo warehouseId => cộng gộp theo code.
             dataTaiNhapMapping = dataTaiNhap.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IPeriodReReceived::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> new IPeriodReReceived() {
-                                @Override
-                                public String getCommodityCodeL2() {
-                                    return e1.getCommodityCodeL2();
-                                }
-
-                                @Override
-                                public BigDecimal getQuantity() {
-                                    return (e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
-                                            .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO);
-                                }
-
-                                @Override
-                                public BigDecimal getAmount() {
-                                    return (e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
-                                            .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO);
-                                }
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
                             }
                     ));
         }
 
-        // 5.2. Lấy dữ liệu xuất kho (dùng/thanh lý) - số lượng và thành tiền
         var dataXuatKho = nativeQueryRepository.getDataInventoryInOutStockXuatKho(
                 request.getWarehouseIds(), startDate, endDate);
-        Map<String, IPeriodIssued> dataXuatKhoMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> dataXuatKhoMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataXuatKho)) {
-            // Query đã group theo warehouseId => cộng gộp theo code.
             dataXuatKhoMapping = dataXuatKho.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IPeriodIssued::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> new IPeriodIssued() {
-                                @Override
-                                public String getCommodityCodeL2() {
-                                    return e1.getCommodityCodeL2();
-                                }
-
-                                @Override
-                                public BigDecimal getQuantity() {
-                                    return (e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
-                                            .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO);
-                                }
-
-                                @Override
-                                public BigDecimal getAmount() {
-                                    return (e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
-                                            .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO);
-                                }
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
                             }
                     ));
         }
@@ -6243,15 +6356,14 @@ public class ReportServiceImpl implements ReportService {
 
         // 5.4. Dữ liệu phục vụ tính Tồn đầu kỳ theo công thức (tính theo startDate -> now)
         // slTonKho: tồn kho hiện tại
-        var dataCurrentStock = nativeQueryRepository.getDataInventoryInOutStockCurrentStock(
-                request.getWarehouseIds());
-        Map<String, IInventoryCurrentStock> currentStockMapping = new HashMap<>();
+        var dataCurrentStock = nativeQueryRepository.getDataInventoryInOutStockCurrentStock(request.getWarehouseIds());
+        Map<String, InventoryQtyAmountAgg> currentStockMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataCurrentStock)) {
             currentStockMapping = dataCurrentStock.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IInventoryCurrentStock::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
                             (e1, e2) -> e1
                     ));
@@ -6260,75 +6372,186 @@ public class ReportServiceImpl implements ReportService {
         // slNhapKhoTuNgayDenHienTai
         var dataNhapKhoNow = nativeQueryRepository.getDataInventoryInOutStockNhapKho(
                 request.getWarehouseIds(), startDate, nowDate);
-        Map<String, IInventoryNhapKhoResponse> nhapKhoNowMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> nhapKhoNowMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataNhapKhoNow)) {
             nhapKhoNowMapping = dataNhapKhoNow.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IInventoryNhapKhoResponse::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> e1
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
                     ));
         }
 
         // slTaiNhapTuNgayDenHienTai
         var dataTaiNhapNow = nativeQueryRepository.getDataInventoryInOutStockTaiNhap(
                 request.getWarehouseIds(), startDate, nowDate);
-        Map<String, IPeriodReReceived> taiNhapNowMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> taiNhapNowMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataTaiNhapNow)) {
             taiNhapNowMapping = dataTaiNhapNow.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IPeriodReReceived::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> e1
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
                     ));
         }
 
         // slXuatKhoTuNgayDenHienTai
         var dataXuatKhoNow = nativeQueryRepository.getDataInventoryInOutStockXuatKho(
                 request.getWarehouseIds(), startDate, nowDate);
-        Map<String, IPeriodIssued> xuatKhoNowMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> xuatKhoNowMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataXuatKhoNow)) {
             xuatKhoNowMapping = dataXuatKhoNow.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IPeriodIssued::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> e1
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
                     ));
         }
 
         // slDCDenTuNgayDenHienTai
         var dataDCDenNow = nativeQueryRepository.getDataInventoryInOutStockDCDen(
                 request.getWarehouseIds(), startDate, nowDate);
-        Map<String, IDcTransferAgg> dcDenNowMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> dcDenNowMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataDCDenNow)) {
             dcDenNowMapping = dataDCDenNow.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IDcTransferAgg::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> e1
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
                     ));
         }
 
         // slDCDiTuNgayDenHienTai
         var dataDCDiNow = nativeQueryRepository.getDataInventoryInOutStockDCDi(
                 request.getWarehouseIds(), startDate, nowDate);
-        Map<String, IDcTransferAgg> dcDiNowMapping = new HashMap<>();
+        Map<String, InventoryQtyAmountAgg> dcDiNowMapping = new HashMap<>();
         if (CollectionUtils.isNotEmpty(dataDCDiNow)) {
             dcDiNowMapping = dataDCDiNow.stream()
                     .filter(Objects::nonNull)
                     .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
                     .collect(Collectors.toMap(
-                            IDcTransferAgg::getCommodityCodeL2,
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
                             e -> e,
-                            (e1, e2) -> e1
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
+                    ));
+        }
+
+        // ==== Bổ sung dữ liệu HOLD + ẤN PHẨM để tính Tồn đầu kỳ giống báo cáo tháng ====
+        var dataXDTLBiHold = nativeQueryRepository.getDataInventoryInOutStockXuatDungThanhLyBiHold(
+                request.getWarehouseIds(), startDate, nowDate);
+        Map<String, InventoryQtyAmountAgg> xdtlBiHoldMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataXDTLBiHold)) {
+            xdtlBiHoldMapping = dataXDTLBiHold.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
+                            e -> e,
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
+                    ));
+        }
+
+        var dataDCDiBiHold = nativeQueryRepository.getDataInventoryInOutStockDCDiBiHold(
+                request.getWarehouseIds(), startDate, nowDate);
+        Map<String, InventoryQtyAmountAgg> dcDiBiHoldMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataDCDiBiHold)) {
+            dcDiBiHoldMapping = dataDCDiBiHold.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
+                            e -> e,
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
+                    ));
+        }
+
+        var dataAnPhamTuDC = nativeQueryRepository.getDataInventoryInOutStockAnPhamXuatDungTuDC(
+                request.getWarehouseIds(), startDate, nowDate);
+        Map<String, InventoryQtyAmountAgg> anPhamTuDCMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataAnPhamTuDC)) {
+            anPhamTuDCMapping = dataAnPhamTuDC.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
+                            e -> e,
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
+                    ));
+        }
+
+        var dataAnPhamTuDCBiHold = nativeQueryRepository.getDataInventoryInOutStockAnPhamXuatDungTuDCBiHold(
+                request.getWarehouseIds(), startDate, nowDate);
+        Map<String, InventoryQtyAmountAgg> anPhamTuDCBiHoldMapping = new HashMap<>();
+        if (CollectionUtils.isNotEmpty(dataAnPhamTuDCBiHold)) {
+            anPhamTuDCBiHoldMapping = dataAnPhamTuDCBiHold.stream()
+                    .filter(Objects::nonNull)
+                    .filter(el -> Strings.isNotBlank(el.getCommodityCodeL2()))
+                    .collect(Collectors.toMap(
+                            el -> el.getCommodityCodeL2().trim().toUpperCase(),
+                            e -> e,
+                            (e1, e2) -> {
+                                e1.setQuantity((e1.getQuantity() != null ? e1.getQuantity() : BigDecimal.ZERO)
+                                        .add(e2.getQuantity() != null ? e2.getQuantity() : BigDecimal.ZERO));
+                                e1.setAmount((e1.getAmount() != null ? e1.getAmount() : BigDecimal.ZERO)
+                                        .add(e2.getAmount() != null ? e2.getAmount() : BigDecimal.ZERO));
+                                return e1;
+                            }
                     ));
         }
 
@@ -6385,7 +6608,9 @@ public class ReportServiceImpl implements ReportService {
 
         for (IReportInventoryInOutStock rowData : responses) {
             // Key mapping cho các dữ liệu tổng hợp
-            String codeL2 = rowData.getCommodityCodeL2();
+            String codeL2 = Strings.isNotBlank(rowData.getCommodityCodeL2())
+                    ? rowData.getCommodityCodeL2().trim().toUpperCase()
+                    : "";
 
             // Tính toán tất cả các field trước khi kiểm tra hasAnyNonZero
             // Tồn đầu kỳ theo nghiệp vụ:
@@ -6403,8 +6628,8 @@ public class ReportServiceImpl implements ReportService {
             BigDecimal ttNhapNow = BigDecimal.ZERO;
             if (Strings.isNotBlank(codeL2) && nhapKhoNowMapping.containsKey(codeL2)) {
                 var nh = nhapKhoNowMapping.get(codeL2);
-                slNhapNow = nh.getQuantityReceived() != null ? nh.getQuantityReceived() : BigDecimal.ZERO;
-                ttNhapNow = nh.getTotalAmount() != null ? nh.getTotalAmount() : BigDecimal.ZERO;
+                slNhapNow = nh.getQuantity() != null ? nh.getQuantity() : BigDecimal.ZERO;
+                ttNhapNow = nh.getAmount() != null ? nh.getAmount() : BigDecimal.ZERO;
             }
 
             BigDecimal slTaiNhapNow = BigDecimal.ZERO;
@@ -6439,49 +6664,84 @@ public class ReportServiceImpl implements ReportService {
                 ttDCDiNow = dc.getAmount() != null ? dc.getAmount() : BigDecimal.ZERO;
             }
 
+            // ==== Bổ sung HOLD + ẤN PHẨM để tồn đầu kỳ giống báo cáo tháng ====
+            BigDecimal slXDTLBiHold = BigDecimal.ZERO;
+            BigDecimal ttXDTLBiHold = BigDecimal.ZERO;
+            if (Strings.isNotBlank(codeL2) && xdtlBiHoldMapping.containsKey(codeL2)) {
+                var v = xdtlBiHoldMapping.get(codeL2);
+                slXDTLBiHold = v.getQuantity() != null ? v.getQuantity() : BigDecimal.ZERO;
+                ttXDTLBiHold = v.getAmount() != null ? v.getAmount() : BigDecimal.ZERO;
+            }
+
+            BigDecimal slDCDiBiHold = BigDecimal.ZERO;
+            BigDecimal ttDCDiBiHold = BigDecimal.ZERO;
+            if (Strings.isNotBlank(codeL2) && dcDiBiHoldMapping.containsKey(codeL2)) {
+                var v = dcDiBiHoldMapping.get(codeL2);
+                slDCDiBiHold = v.getQuantity() != null ? v.getQuantity() : BigDecimal.ZERO;
+                ttDCDiBiHold = v.getAmount() != null ? v.getAmount() : BigDecimal.ZERO;
+            }
+
+            BigDecimal slAnPhamTuDC = BigDecimal.ZERO;
+            BigDecimal ttAnPhamTuDC = BigDecimal.ZERO;
+            if (Strings.isNotBlank(codeL2) && anPhamTuDCMapping.containsKey(codeL2)) {
+                var v = anPhamTuDCMapping.get(codeL2);
+                slAnPhamTuDC = v.getQuantity() != null ? v.getQuantity() : BigDecimal.ZERO;
+                ttAnPhamTuDC = v.getAmount() != null ? v.getAmount() : BigDecimal.ZERO;
+            }
+
+            BigDecimal slAnPhamTuDCBiHold = BigDecimal.ZERO;
+            BigDecimal ttAnPhamTuDCBiHold = BigDecimal.ZERO;
+            if (Strings.isNotBlank(codeL2) && anPhamTuDCBiHoldMapping.containsKey(codeL2)) {
+                var v = anPhamTuDCBiHoldMapping.get(codeL2);
+                slAnPhamTuDCBiHold = v.getQuantity() != null ? v.getQuantity() : BigDecimal.ZERO;
+                ttAnPhamTuDCBiHold = v.getAmount() != null ? v.getAmount() : BigDecimal.ZERO;
+            }
+
             BigDecimal tonDauKySL = slTonKho
                     .subtract(slNhapNow != null ? slNhapNow : BigDecimal.ZERO)
                     .subtract(slDCDenNow != null ? slDCDenNow : BigDecimal.ZERO)
                     .subtract(slTaiNhapNow != null ? slTaiNhapNow : BigDecimal.ZERO)
                     .add(slXuatNow != null ? slXuatNow : BigDecimal.ZERO)
-                    .add(slDCDiNow != null ? slDCDiNow : BigDecimal.ZERO);
+                    .add(slDCDiNow != null ? slDCDiNow : BigDecimal.ZERO)
+                    .add(slXDTLBiHold != null ? slXDTLBiHold : BigDecimal.ZERO)
+                    .add(slDCDiBiHold != null ? slDCDiBiHold : BigDecimal.ZERO)
+                    .add(slAnPhamTuDC != null ? slAnPhamTuDC : BigDecimal.ZERO)
+                    .add(slAnPhamTuDCBiHold != null ? slAnPhamTuDCBiHold : BigDecimal.ZERO);
 
             BigDecimal tonDauKyTT = ttTonKho
                     .subtract(ttNhapNow != null ? ttNhapNow : BigDecimal.ZERO)
                     .subtract(ttDCDenNow != null ? ttDCDenNow : BigDecimal.ZERO)
                     .subtract(ttTaiNhapNow != null ? ttTaiNhapNow : BigDecimal.ZERO)
                     .add(ttXuatNow != null ? ttXuatNow : BigDecimal.ZERO)
-                    .add(ttDCDiNow != null ? ttDCDiNow : BigDecimal.ZERO);
+                    .add(ttDCDiNow != null ? ttDCDiNow : BigDecimal.ZERO)
+                    .add(ttXDTLBiHold != null ? ttXDTLBiHold : BigDecimal.ZERO)
+                    .add(ttDCDiBiHold != null ? ttDCDiBiHold : BigDecimal.ZERO)
+                    .add(ttAnPhamTuDC != null ? ttAnPhamTuDC : BigDecimal.ZERO)
+                    .add(ttAnPhamTuDCBiHold != null ? ttAnPhamTuDCBiHold : BigDecimal.ZERO);
 
             // Tính toán các field còn lại
             BigDecimal nhapTrongKySL = BigDecimal.ZERO;
             BigDecimal nhapTrongKyTT = BigDecimal.ZERO;
             if (Strings.isNotBlank(codeL2) && dataNhapKhoMapping.containsKey(codeL2)) {
-                IInventoryNhapKhoResponse nhapKhoData = dataNhapKhoMapping.get(codeL2);
-                if (nhapKhoData != null) {
-                    nhapTrongKySL = nhapKhoData.getQuantityReceived() != null ? nhapKhoData.getQuantityReceived() : BigDecimal.ZERO;
-                    nhapTrongKyTT = nhapKhoData.getTotalAmount() != null ? nhapKhoData.getTotalAmount() : BigDecimal.ZERO;
-                }
+                InventoryQtyAmountAgg nhapKhoData = dataNhapKhoMapping.get(codeL2);
+                nhapTrongKySL = nhapKhoData.getQuantity() != null ? nhapKhoData.getQuantity() : BigDecimal.ZERO;
+                nhapTrongKyTT = nhapKhoData.getAmount() != null ? nhapKhoData.getAmount() : BigDecimal.ZERO;
             }
 
             BigDecimal taiNhapSL = BigDecimal.ZERO;
             BigDecimal taiNhapTT = BigDecimal.ZERO;
             if (Strings.isNotBlank(codeL2) && dataTaiNhapMapping.containsKey(codeL2)) {
-                IPeriodReReceived taiNhapData = dataTaiNhapMapping.get(codeL2);
-                if (taiNhapData != null) {
-                    taiNhapSL = taiNhapData.getQuantity() != null ? taiNhapData.getQuantity() : BigDecimal.ZERO;
-                    taiNhapTT = taiNhapData.getAmount() != null ? taiNhapData.getAmount() : BigDecimal.ZERO;
-                }
+                InventoryQtyAmountAgg taiNhapData = dataTaiNhapMapping.get(codeL2);
+                taiNhapSL = taiNhapData.getQuantity() != null ? taiNhapData.getQuantity() : BigDecimal.ZERO;
+                taiNhapTT = taiNhapData.getAmount() != null ? taiNhapData.getAmount() : BigDecimal.ZERO;
             }
 
             BigDecimal xuatTrongKySL = BigDecimal.ZERO;
             BigDecimal xuatTrongKyTT = BigDecimal.ZERO;
             if (Strings.isNotBlank(codeL2) && dataXuatKhoMapping.containsKey(codeL2)) {
-                IPeriodIssued xuatKhoData = dataXuatKhoMapping.get(codeL2);
-                if (xuatKhoData != null) {
-                    xuatTrongKySL = xuatKhoData.getQuantity() != null ? xuatKhoData.getQuantity() : BigDecimal.ZERO;
-                    xuatTrongKyTT = xuatKhoData.getAmount() != null ? xuatKhoData.getAmount() : BigDecimal.ZERO;
-                }
+                InventoryQtyAmountAgg xuatKhoData = dataXuatKhoMapping.get(codeL2);
+                xuatTrongKySL = xuatKhoData.getQuantity() != null ? xuatKhoData.getQuantity() : BigDecimal.ZERO;
+                xuatTrongKyTT = xuatKhoData.getAmount() != null ? xuatKhoData.getAmount() : BigDecimal.ZERO;
             }
 
             // Tính Tồn Cuối Kỳ = (1) + (2) + (3) - (4)
